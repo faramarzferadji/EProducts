@@ -1,0 +1,8 @@
+namespace ShoppingCart.API.Models.Dto
+{
+    public class CartDto
+    {
+        public CartHeaderDto CartHeader { get; set; } = new();
+        public IEnumerable<CartDetailsDto>? CartDetails { get; set; }
+    }
+}

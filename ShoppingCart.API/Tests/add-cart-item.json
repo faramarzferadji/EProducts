@@ -1,0 +1,11 @@
+{
+  "cartHeader": {
+    "userId": "test-user-123"
+  },
+  "cartDetails": [
+    {
+      "productId": 1,
+      "count": 2
+    }
+  ]
+}

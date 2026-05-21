@@ -1,0 +1,32 @@
+@model List<EProducts.Web.Models.OrderHeaderDto>
+@{
+	ViewData["Title"] = "Orders in Batch";
+}
+<h2>Orders in Batch @ViewBag.BatchFileId</h2>
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			<th>Order ID</th>
+			<th>User Name</th>
+			<th>User Email</th>
+			<th>Status</th>
+			<th>Payment</th>
+			<th>Total</th>
+			<th>Date</th>
+		</tr>
+	</thead>
+	<tbody>
+	@foreach (var order in Model)
+	{
+		<tr>
+			<td>@order.OrderHeaderId</td>
+			<td>@order.UserName</td>
+			<td>@order.UserEmail</td>
+			<td>@order.OrderStatus</td>
+			<td>@order.PaymentStatus</td>
+			<td>@order.OrderTotal.ToString("C")</td>
+			<td>@order.OrderDate</td>
+		</tr>
+	}
+	</tbody>
+</table>

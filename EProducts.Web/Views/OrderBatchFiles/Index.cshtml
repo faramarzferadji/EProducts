@@ -1,0 +1,26 @@
+@model List<EProducts.Web.Models.OrderBatchFileDto>
+@{
+	ViewData["Title"] = "Order Batches";
+}
+<h2>Order Batches</h2>
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			<th>Serial Number</th>
+			<th>Created Date</th>
+			<th>Actions</th>
+		</tr>
+	</thead>
+	<tbody>
+	@foreach (var batch in Model)
+	{
+		<tr>
+			<td>@batch.SerialNumber</td>
+			<td>@batch.CreatedDate</td>
+			<td>
+				<a asp-action="Details" asp-route-id="@batch.BatchFileId" class="btn btn-primary btn-sm">View Orders</a>
+			</td>
+		</tr>
+	}
+	</tbody>
+</table>

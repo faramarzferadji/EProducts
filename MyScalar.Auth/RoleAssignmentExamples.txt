@@ -1,0 +1,246 @@
+# Role Assignment Examples for MyScalar.Auth API
+# Simplified Two-Role System: Admin and Customer
+# Use these examples with your favorite API client (Postman, Insomnia, curl, etc.)
+
+# Base URL
+$baseUrl = "https://localhost:7XXX/api/auth"  # Replace with your actual port
+
+# =============================================================================
+# Example 1: Login as Admin (to get JWT token)
+# =============================================================================
+
+POST $baseUrl/login
+Content-Type: application/json
+
+{
+  "email": "admin@myscalar.com",
+  "password": "Admin@123"
+}
+
+# Response will include a JWT token - save this for subsequent requests
+
+
+# =============================================================================
+# Example 2: Register a New User
+# =============================================================================
+
+POST $baseUrl/register
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "name": "John Doe",
+  "password": "JohnPass123"
+}
+
+
+# =============================================================================
+# Example 3: Assign Customer Role to User (Admin Only)
+# =============================================================================
+
+POST $baseUrl/assign-role
+Content-Type: application/json
+Authorization: Bearer {your-admin-jwt-token}
+
+{
+  "email": "john.doe@example.com",
+  "isAdmin": false
+}
+
+# isAdmin: false = Customer role
+# isAdmin: true = Admin role
+
+
+# =============================================================================
+# Example 4: Assign Admin Role to User (Admin Only)
+# =============================================================================
+
+POST $baseUrl/assign-role
+Content-Type: application/json
+Authorization: Bearer {your-admin-jwt-token}
+
+{
+  "email": "jane.smith@example.com",
+  "isAdmin": true
+}
+
+
+# =============================================================================
+# Example 5: Change User from Customer to Admin
+# =============================================================================
+
+POST $baseUrl/assign-role
+Content-Type: application/json
+Authorization: Bearer {your-admin-jwt-token}
+
+{
+  "email": "john.doe@example.com",
+  "isAdmin": true
+}
+
+# Note: This removes Customer role and assigns Admin role
+
+
+# =============================================================================
+# Example 6: Get User's Role (Admin Only)
+# =============================================================================
+
+GET $baseUrl/user-role/john.doe@example.com
+Authorization: Bearer {your-admin-jwt-token}
+
+# Response shows if user is Admin or Customer
+
+
+# =============================================================================
+# Example 7: Login as Customer User
+# =============================================================================
+
+POST $baseUrl/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "JohnPass123"
+}
+
+# The JWT token in response will include the Customer role
+
+
+# =============================================================================
+# Example 8: Using cURL Commands
+# =============================================================================
+
+# Login as Admin
+curl -X POST "https://localhost:7XXX/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@myscalar.com",
+    "password": "Admin@123"
+  }'
+
+# Assign Customer Role (replace {TOKEN} with actual JWT from login)
+curl -X POST "https://localhost:7XXX/api/auth/assign-role" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {TOKEN}" \
+  -d '{
+    "email": "user@example.com",
+    "isAdmin": false
+  }'
+
+# Assign Admin Role
+curl -X POST "https://localhost:7XXX/api/auth/assign-role" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {TOKEN}" \
+  -d '{
+    "email": "user@example.com",
+    "isAdmin": true
+  }'
+
+
+# =============================================================================
+# Example 9: Using PowerShell
+# =============================================================================
+
+# Login and get token
+$loginResponse = Invoke-RestMethod -Uri "https://localhost:7XXX/api/auth/login" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body (@{
+    email = "admin@myscalar.com"
+    password = "Admin@123"
+  } | ConvertTo-Json)
+
+$token = $loginResponse.result.token
+
+# Assign Customer role
+$assignCustomerResponse = Invoke-RestMethod -Uri "https://localhost:7XXX/api/auth/assign-role" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -Body (@{
+    email = "john.doe@example.com"
+    isAdmin = $false
+  } | ConvertTo-Json)
+
+Write-Host $assignCustomerResponse.message
+
+# Assign Admin role
+$assignAdminResponse = Invoke-RestMethod -Uri "https://localhost:7XXX/api/auth/assign-role" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -Body (@{
+    email = "jane.smith@example.com"
+    isAdmin = $true
+  } | ConvertTo-Json)
+
+Write-Host $assignAdminResponse.message
+
+# Get user role
+$userRoleResponse = Invoke-RestMethod -Uri "https://localhost:7XXX/api/auth/user-role/john.doe@example.com" `
+  -Method Get `
+  -Headers @{ Authorization = "Bearer $token" }
+
+Write-Host "User: $($userRoleResponse.result.email)"
+Write-Host "Role: $($userRoleResponse.result.role)"
+Write-Host "Is Admin: $($userRoleResponse.result.isAdmin)"
+
+
+# =============================================================================
+# Example 10: Complete Workflow
+# =============================================================================
+
+# Step 1: Admin logs in
+POST $baseUrl/login
+{
+  "email": "admin@myscalar.com",
+  "password": "Admin@123"
+}
+# Copy JWT token from response
+
+# Step 2: Register new customer
+POST $baseUrl/register
+{
+  "email": "customer@example.com",
+  "name": "New Customer",
+  "password": "Customer123"
+}
+
+# Step 3: Assign Customer role
+POST $baseUrl/assign-role
+Authorization: Bearer {admin-token}
+{
+  "email": "customer@example.com",
+  "isAdmin": false
+}
+
+# Step 4: Customer logs in
+POST $baseUrl/login
+{
+  "email": "customer@example.com",
+  "password": "Customer123"
+}
+# Customer JWT token will include "Customer" role
+
+# Step 5: Later, promote to Admin (if needed)
+POST $baseUrl/assign-role
+Authorization: Bearer {admin-token}
+{
+  "email": "customer@example.com",
+  "isAdmin": true
+}
+
+
+# =============================================================================
+# Notes:
+# =============================================================================
+# 1. Replace 7XXX with your actual HTTPS port number
+# 2. Default admin credentials:
+#    - Email: admin@myscalar.com
+#    - Password: Admin@123
+# 3. Only two roles exist: Admin and Customer
+# 4. Only users with Admin role can assign roles
+# 5. JWT tokens expire after 60 minutes (configurable in appsettings.json)
+# 6. isAdmin: true = Admin role, isAdmin: false = Customer role
+# 7. Assigning a role automatically removes any previous role
+

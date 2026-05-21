@@ -1,0 +1,105 @@
+### ShoppingCart API Tests
+
+@baseUrl = https://localhost:7050
+@httpUrl = http://localhost:5160
+
+### Test 1: Get cart by userId (non-existent - should fail gracefully)
+GET {{httpUrl}}/api/Cart/GetCart/test-user-123
+
+###
+
+### Test 1b: Get cart by cartHeaderId (for ID 1)
+GET {{httpUrl}}/api/Cart/GetCartById/1
+
+###
+
+### Test 2: Create/Upsert Cart - Add item to cart
+POST {{httpUrl}}/api/Cart/CartUpsert
+Content-Type: application/json
+
+{
+  "cartHeader": {
+    "userId": "test-user-123"
+  },
+  "cartDetails": [
+    {
+      "productId": 1,
+      "count": 2
+    }
+  ]
+}
+
+###
+
+### Test 3: Get Cart by userId - Retrieve user's cart
+GET {{httpUrl}}/api/Cart/GetCart/test-user-123
+
+###
+
+### Test 3b: Get Cart by cartHeaderId (after creating, ID should be 1 or check previous response)
+GET {{httpUrl}}/api/Cart/GetCartById/1
+
+###
+
+### Test 4: Add another item to same cart
+POST {{httpUrl}}/api/Cart/CartUpsert
+Content-Type: application/json
+
+{
+  "cartHeader": {
+    "userId": "test-user-123"
+  },
+  "cartDetails": [
+    {
+      "productId": 2,
+      "count": 1
+    }
+  ]
+}
+
+###
+
+### Test 5: Update existing item quantity (same product)
+POST {{httpUrl}}/api/Cart/CartUpsert
+Content-Type: application/json
+
+{
+  "cartHeader": {
+    "userId": "test-user-123"
+  },
+  "cartDetails": [
+    {
+      "productId": 1,
+      "count": 3
+    }
+  ]
+}
+
+###
+
+### Test 6: Get Cart Details
+GET {{httpUrl}}/api/Cart/GetCart/test-user-123
+
+###
+
+### Test 7: Remove Cart Item (use cartDetailsId from previous response)
+POST {{httpUrl}}/api/Cart/RemoveCart
+Content-Type: application/json
+
+1
+
+###
+
+### Test with HTTPS
+GET {{baseUrl}}/api/Cart/GetCart/test-user-123
+
+### Test 10: Remove Cart Item (use cartDetailsId from response)
+POST {{httpUrl}}/api/Cart/RemoveCart
+Content-Type: application/json
+
+1
+
+###
+
+### Test with HTTPS
+GET {{baseUrl}}/api/Cart/GetCart/test-user-123

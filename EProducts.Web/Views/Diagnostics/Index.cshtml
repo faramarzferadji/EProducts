@@ -1,0 +1,238 @@
+@model EProducts.Web.Controllers.DiagnosticsViewModel
+
+@{
+	ViewData["Title"] = "System Diagnostics";
+}
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-12">
+			<h1 class="display-5 fw-bold mb-4">
+				<i class="bi bi-heart-pulse"></i> System Diagnostics
+			</h1>
+			<hr />
+		</div>
+	</div>
+
+	<!-- API Connection Status -->
+	<div class="row mb-4">
+		<div class="col-md-12">
+			<h3 class="mb-3">API Connection Status</h3>
+		</div>
+	</div>
+
+	<div class="row g-4 mb-5">
+		<!-- Auth API -->
+		<div class="col-md-6">
+			<div class="card diagnostic-card h-100">
+				<div class="card-header">
+					<h5 class="mb-0">
+						<i class="bi bi-shield-lock"></i> Authentication API
+					</h5>
+				</div>
+				<div class="card-body">
+					<dl class="row mb-0">
+						<dt class="col-sm-4">URL:</dt>
+						<dd class="col-sm-8"><code>@Model.AuthApiUrl</code></dd>
+
+						<dt class="col-sm-4">Status:</dt>
+						<dd class="col-sm-8">
+							@if (Model.AuthApiStatus.IsHealthy)
+							{
+								<span class="badge bg-success">
+									<i class="bi bi-check-circle"></i> Healthy
+								</span>
+							}
+							else
+							{
+								<span class="badge bg-danger">
+									<i class="bi bi-x-circle"></i> Unhealthy
+								</span>
+							}
+						</dd>
+
+						@if (Model.AuthApiStatus.StatusCode > 0)
+						{
+							<dt class="col-sm-4">Status Code:</dt>
+							<dd class="col-sm-8"><span class="badge bg-info">@Model.AuthApiStatus.StatusCode</span></dd>
+						}
+
+						<dt class="col-sm-4">Message:</dt>
+						<dd class="col-sm-8">@Model.AuthApiStatus.Message</dd>
+					</dl>
+				</div>
+			</div>
+		</div>
+
+		<!-- Product API -->
+		<div class="col-md-6">
+			<div class="card diagnostic-card h-100">
+				<div class="card-header">
+					<h5 class="mb-0">
+						<i class="bi bi-box-seam"></i> Products API
+					</h5>
+				</div>
+				<div class="card-body">
+					<dl class="row mb-0">
+						<dt class="col-sm-4">URL:</dt>
+						<dd class="col-sm-8"><code>@Model.ProductApiUrl</code></dd>
+
+						<dt class="col-sm-4">Status:</dt>
+						<dd class="col-sm-8">
+							@if (Model.ProductApiStatus.IsHealthy)
+							{
+								<span class="badge bg-success">
+									<i class="bi bi-check-circle"></i> Healthy
+								</span>
+							}
+							else
+							{
+								<span class="badge bg-danger">
+									<i class="bi bi-x-circle"></i> Unhealthy
+								</span>
+							}
+						</dd>
+
+						@if (Model.ProductApiStatus.StatusCode > 0)
+						{
+							<dt class="col-sm-4">Status Code:</dt>
+							<dd class="col-sm-8"><span class="badge bg-info">@Model.ProductApiStatus.StatusCode</span></dd>
+						}
+
+						<dt class="col-sm-4">Message:</dt>
+						<dd class="col-sm-8">@Model.ProductApiStatus.Message</dd>
+					</dl>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Troubleshooting Section -->
+	@if (!Model.AuthApiStatus.IsHealthy || !Model.ProductApiStatus.IsHealthy)
+	{
+		<div class="row">
+			<div class="col-md-12">
+				<div class="alert alert-warning">
+					<h4 class="alert-heading">
+						<i class="bi bi-exclamation-triangle-fill"></i> API Connection Issue Detected
+					</h4>
+					<hr />
+					<h5>Common Solutions:</h5>
+					<ol class="mb-3">
+						<li class="mb-2">
+							<strong>Ensure the API is running:</strong>
+							<ul>
+								<li>Open a new terminal/PowerShell window</li>
+								<li>Navigate to the API project: <code>cd C:\Users\ferad\source\repos\EProducts\EProducts.Api</code></li>
+								<li>Run the API: <code>dotnet run</code></li>
+								<li>Wait for message: "Now listening on: https://localhost:7151"</li>
+							</ul>
+						</li>
+						<li class="mb-2">
+							<strong>Use Multiple Startup Projects in Visual Studio:</strong>
+							<ul>
+								<li>Right-click Solution → Set Startup Projects</li>
+								<li>Select "Multiple startup projects"</li>
+								<li>Set both EProducts.Api and EProducts.Web to "Start"</li>
+							</ul>
+						</li>
+						<li class="mb-2">
+							<strong>Check port availability:</strong>
+							<ul>
+								<li>Run: <code>netstat -ano | findstr :7151</code></li>
+								<li>If port is in use by another process, stop that process or change the port</li>
+							</ul>
+						</li>
+						<li class="mb-2">
+							<strong>Trust development certificates:</strong>
+							<ul>
+								<li>Run: <code>dotnet dev-certs https --trust</code></li>
+							</ul>
+						</li>
+					</ol>
+					<div class="d-flex gap-2">
+						<a href="javascript:location.reload()" class="btn btn-primary">
+							<i class="bi bi-arrow-clockwise"></i> Refresh Status
+						</a>
+						<a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+							<i class="bi bi-house"></i> Go to Home
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+	else
+	{
+		<div class="row">
+			<div class="col-md-12">
+				<div class="alert alert-success">
+					<h4 class="alert-heading">
+						<i class="bi bi-check-circle-fill"></i> All Systems Operational
+					</h4>
+					<p class="mb-0">All API connections are healthy. You can proceed to use the application.</p>
+					<hr />
+					<div class="d-flex gap-2 mb-0">
+						<a asp-action="Index" asp-controller="Products" class="btn btn-success">
+							<i class="bi bi-box-seam"></i> Go to Products
+						</a>
+						<a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+							<i class="bi bi-house"></i> Go to Home
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+
+	<!-- Quick Links -->
+	<div class="row mt-5">
+		<div class="col-md-12">
+			<h3 class="mb-3">Quick Links</h3>
+			<div class="list-group">
+				<a href="@Model.ProductApiUrl/scalar/v1" target="_blank" class="list-group-item list-group-item-action">
+					<i class="bi bi-box-arrow-up-right"></i> Open Products API Documentation (Scalar)
+				</a>
+				<a href="@Model.ProductApiUrl/api/Products" target="_blank" class="list-group-item list-group-item-action">
+					<i class="bi bi-box-arrow-up-right"></i> Test Products API Endpoint
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Styles {
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<style>
+		.diagnostic-card {
+			background-color: var(--bg-secondary);
+			border-color: var(--border-color);
+		}
+
+		.diagnostic-card .card-header {
+			background-color: var(--bg-tertiary);
+			border-color: var(--border-color);
+		}
+
+		code {
+			color: var(--accent-blue);
+			background-color: var(--bg-tertiary);
+			padding: 2px 6px;
+			border-radius: 4px;
+		}
+
+		.alert {
+			border-color: var(--border-color);
+		}
+
+		.list-group-item {
+			background-color: var(--bg-secondary);
+			border-color: var(--border-color);
+			color: var(--text-primary);
+		}
+
+		.list-group-item:hover {
+			background-color: var(--bg-tertiary);
+		}
+	</style>
+}

@@ -1,0 +1,6 @@
+@MyScalar.Auth_HostAddress = http://localhost:5191
+
+GET {{MyScalar.Auth_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,108 @@
+@model EProducts.Web.Models.ProductDto
+
+@{
+	ViewData["Title"] = "Delete Product";
+}
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-8 offset-md-2">
+			<h1 class="display-5 fw-bold mb-4 text-danger">
+				<i class="bi bi-trash"></i> Delete Product
+			</h1>
+			<hr />
+
+			<div class="alert alert-warning">
+				<i class="bi bi-exclamation-triangle-fill"></i>
+				<strong>Warning!</strong> Are you sure you want to delete this product? This action cannot be undone.
+			</div>
+
+			@if (Model != null)
+			{
+				<div class="card delete-card">
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-4">
+								@if (!string.IsNullOrEmpty(Model.ImageUrl))
+								{
+									<img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
+								}
+								else
+								{
+									<div class="product-img-placeholder d-flex align-items-center justify-content-center rounded">
+										<i class="bi bi-image" style="font-size: 3rem; color: var(--text-secondary);"></i>
+									</div>
+								}
+							</div>
+							<div class="col-md-8">
+								<h3 class="mb-3">@Model.Name</h3>
+								<dl class="row">
+									<dt class="col-sm-4">Product ID:</dt>
+									<dd class="col-sm-8">@Model.ProductId</dd>
+
+									<dt class="col-sm-4">Price:</dt>
+									<dd class="col-sm-8 text-primary fw-bold">@Model.Price.ToString("C")</dd>
+
+									<dt class="col-sm-4">Description:</dt>
+									<dd class="col-sm-8">
+										@if (!string.IsNullOrEmpty(Model.Description))
+										{
+											@Model.Description
+										}
+										else
+										{
+											<em class="text-muted">No description</em>
+										}
+									</dd>
+								</dl>
+							</div>
+						</div>
+
+						<hr />
+
+						<form asp-action="Delete" method="post">
+							<input type="hidden" asp-for="ProductId" />
+							<div class="d-flex gap-2">
+								<button type="submit" class="btn btn-danger">
+									<i class="bi bi-trash"></i> Confirm Delete
+								</button>
+								<a asp-action="Details" asp-route-id="@Model.ProductId" class="btn btn-secondary">
+									<i class="bi bi-eye"></i> View Details
+								</a>
+								<a asp-action="Index" class="btn btn-secondary">
+									<i class="bi bi-x-circle"></i> Cancel
+								</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			}
+			else
+			{
+				<div class="alert alert-danger">
+					<i class="bi bi-exclamation-triangle"></i> Product not found.
+				</div>
+				<a asp-action="Index" class="btn btn-secondary">
+					<i class="bi bi-arrow-left"></i> Back to Products
+				</a>
+			}
+		</div>
+	</div>
+</div>
+
+@section Styles {
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<style>
+		.delete-card {
+			background-color: var(--bg-secondary);
+			border-color: var(--border-color);
+			border-left: 4px solid #dc3545;
+		}
+
+		.product-img-placeholder {
+			width: 100%;
+			height: 200px;
+			background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+		}
+	</style>
+}

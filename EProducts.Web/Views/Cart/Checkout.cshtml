@@ -1,0 +1,293 @@
+@model EProducts.Web.Models.CheckoutDto
+
+@{
+	ViewData["Title"] = "Checkout";
+}
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-12">
+			<h1 class="display-5 fw-bold mb-4">
+				<i class="bi bi-credit-card"></i> Checkout
+			</h1>
+			<hr />
+		</div>
+	</div>
+
+	<form asp-action="Checkout" method="post">
+		@Html.AntiForgeryToken()
+		<input type="hidden" asp-for="UserId" />
+		<input type="hidden" asp-for="UserName" />
+		<input type="hidden" asp-for="UserEmail" />
+		<input type="hidden" asp-for="Subtotal" />
+		<input type="hidden" asp-for="ShippingCost" />
+		<input type="hidden" asp-for="Tax" />
+		<input type="hidden" asp-for="Total" />
+
+		<div class="row">
+			<!-- Left Column - Delivery Information -->
+			<div class="col-md-8">
+				<!-- Customer Information -->
+				<div class="card mb-4">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0"><i class="bi bi-person"></i> Customer Information</h5>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<p><strong>Name:</strong> @Model.UserName</p>
+							</div>
+							<div class="col-md-6 mb-3">
+								<p><strong>Email:</strong> @Model.UserEmail</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Delivery Address -->
+				<div class="card mb-4">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0"><i class="bi bi-geo-alt"></i> Delivery Address</h5>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label asp-for="FullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+								<input asp-for="FullName" class="form-control" placeholder="John Doe" required />
+								<span asp-validation-for="FullName" class="text-danger"></span>
+							</div>
+							<div class="col-md-6 mb-3">
+								<label asp-for="Phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+								<input asp-for="Phone" class="form-control" placeholder="+1 (555) 123-4567" required />
+								<span asp-validation-for="Phone" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label asp-for="AddressLine1" class="form-label">Address Line 1 <span class="text-danger">*</span></label>
+							<input asp-for="AddressLine1" class="form-control" placeholder="123 Main Street" required />
+							<span asp-validation-for="AddressLine1" class="text-danger"></span>
+						</div>
+
+						<div class="mb-3">
+							<label asp-for="AddressLine2" class="form-label">Address Line 2 (Optional)</label>
+							<input asp-for="AddressLine2" class="form-control" placeholder="Apartment, suite, unit, etc." />
+						</div>
+
+						<div class="mb-3">
+							<label asp-for="Country" class="form-label">Country <span class="text-danger">*</span></label>
+							<select asp-for="Country" class="form-select" id="countrySelect" required onchange="updatePostalCodeLabel()">
+								<option value="">Select Country</option>
+								<option value="United States" selected>United States</option>
+								<option value="Canada">Canada</option>
+							</select>
+							<span asp-validation-for="Country" class="text-danger"></span>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label asp-for="City" class="form-label">City <span class="text-danger">*</span></label>
+								<input asp-for="City" class="form-control" placeholder="New York" required />
+								<span asp-validation-for="City" class="text-danger"></span>
+							</div>
+							<div class="col-md-3 mb-3">
+								<label asp-for="State" class="form-label" id="stateLabel">State/Province <span class="text-danger">*</span></label>
+								<input asp-for="State" class="form-control" id="stateInput" placeholder="NY" required />
+								<span asp-validation-for="State" class="text-danger"></span>
+							</div>
+							<div class="col-md-3 mb-3">
+								<label asp-for="ZipCode" class="form-label" id="zipCodeLabel">Zip Code <span class="text-danger">*</span></label>
+								<input asp-for="ZipCode" class="form-control" id="zipCodeInput" placeholder="10001" required />
+								<span asp-validation-for="ZipCode" class="text-danger"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Payment Method -->
+				<div class="card mb-4">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0"><i class="bi bi-wallet2"></i> Payment Method</h5>
+					</div>
+					<div class="card-body">
+						<div class="form-check mb-3">
+							<input class="form-check-input" type="radio" name="PaymentMethod" id="cashOnDelivery" value="Cash on Delivery" checked>
+							<label class="form-check-label" for="cashOnDelivery">
+								<strong>Cash on Delivery</strong>
+								<p class="text-muted small mb-0">Pay with cash when your order arrives</p>
+							</label>
+						</div>
+						<div class="form-check">
+							<input class="form-check-input" type="radio" name="PaymentMethod" id="creditCard" value="Credit Card">
+							<label class="form-check-label" for="creditCard">
+								<strong>Credit/Debit Card</strong> <span class="badge bg-info">Stripe Required</span>
+								<p class="text-muted small mb-0">Pay securely with your card (Stripe integration needed)</p>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<!-- Order Notes -->
+				<div class="card mb-4">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Order Notes (Optional)</h5>
+					</div>
+					<div class="card-body">
+						<textarea asp-for="OrderNotes" class="form-control" rows="3" placeholder="Any special instructions for your order?"></textarea>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Column - Order Summary -->
+			<div class="col-md-4">
+				<!-- Order Summary -->
+				<div class="card mb-4 sticky-top" style="top: 20px;">
+					<div class="card-header bg-success text-white">
+						<h5 class="mb-0"><i class="bi bi-receipt"></i> Order Summary</h5>
+					</div>
+					<div class="card-body">
+						<!-- Cart Items -->
+						<h6 class="mb-3">Items (@Model.Cart?.CartDetails?.Count() ?? 0)</h6>
+						<div class="order-items mb-3">
+							@if (Model.Cart?.CartDetails != null)
+							{
+								foreach (var item in Model.Cart.CartDetails)
+								{
+									<div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+										<div class="flex-grow-1">
+											<p class="mb-0 small"><strong>@item.Product?.Name</strong></p>
+											<p class="mb-0 text-muted small">Qty: @item.Count × @item.Product?.Price.ToString("C")</p>
+										</div>
+										<div>
+											<strong>@((item.Product?.Price * item.Count ?? 0).ToString("C"))</strong>
+										</div>
+									</div>
+								}
+							}
+						</div>
+
+						<!-- Totals -->
+						<div class="d-flex justify-content-between mb-2">
+							<span>Subtotal:</span>
+							<strong>@Model.Subtotal.ToString("C")</strong>
+						</div>
+						<div class="d-flex justify-content-between mb-2">
+							<span>Shipping:</span>
+							<strong class="text-success">FREE</strong>
+						</div>
+						<div class="d-flex justify-content-between mb-2">
+							<span>Tax (10%):</span>
+							<strong>@Model.Tax.ToString("C")</strong>
+						</div>
+						<hr />
+						<div class="d-flex justify-content-between mb-3">
+							<h5>Total:</h5>
+							<h5 class="text-success">@Model.Total.ToString("C")</h5>
+						</div>
+
+						<!-- Action Buttons -->
+						<button type="submit" class="btn btn-success w-100 btn-lg mb-2">
+							<i class="bi bi-check-circle"></i> Place Order
+						</button>
+						<a asp-action="Index" class="btn btn-outline-secondary w-100">
+							<i class="bi bi-arrow-left"></i> Back to Cart
+						</a>
+					</div>
+				</div>
+
+				<!-- Security Badge -->
+				<div class="card">
+					<div class="card-body text-center">
+						<i class="bi bi-shield-check text-success" style="font-size: 2rem;"></i>
+						<h6 class="mt-2">Secure Checkout</h6>
+						<p class="text-muted small mb-0">Your information is safe and secure with us.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Styles {
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<style>
+		.card {
+			background-color: var(--bg-secondary);
+			border-color: var(--border-color);
+		}
+
+		.card-header {
+			border-bottom-color: var(--border-color);
+		}
+
+		.order-items {
+			max-height: 300px;
+			overflow-y: auto;
+		}
+
+		.form-label {
+			color: var(--text-primary);
+			font-weight: 500;
+		}
+
+		.form-control, .form-select {
+			background-color: var(--bg-tertiary);
+			border-color: var(--border-color);
+			color: var(--text-primary);
+		}
+
+		.form-control:focus, .form-select:focus {
+			background-color: var(--bg-tertiary);
+			border-color: var(--gradient-start);
+			color: var(--text-primary);
+		}
+
+		.form-check-input:checked {
+			background-color: var(--gradient-start);
+			border-color: var(--gradient-start);
+		}
+
+		.sticky-top {
+			position: sticky;
+			z-index: 1020;
+		}
+	</style>
+}
+
+@section Scripts {
+	@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+	<script>
+		function updatePostalCodeLabel() {
+			const country = document.getElementById('countrySelect').value;
+			const zipCodeLabel = document.getElementById('zipCodeLabel');
+			const zipCodeInput = document.getElementById('zipCodeInput');
+			const stateLabel = document.getElementById('stateLabel');
+			const stateInput = document.getElementById('stateInput');
+
+			if (country === 'Canada') {
+				// Update for Canada
+				zipCodeLabel.innerHTML = 'Postal Code <span class="text-danger">*</span>';
+				zipCodeInput.placeholder = 'A1A 1A1';
+				zipCodeInput.pattern = '[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]';
+				zipCodeInput.title = 'Please enter a valid Canadian postal code (e.g., A1A 1A1)';
+
+				stateLabel.innerHTML = 'Province <span class="text-danger">*</span>';
+				stateInput.placeholder = 'ON';
+			} else {
+				// Update for United States (default)
+				zipCodeLabel.innerHTML = 'Zip Code <span class="text-danger">*</span>';
+				zipCodeInput.placeholder = '10001';
+				zipCodeInput.pattern = '[0-9]{5}(-[0-9]{4})?';
+				zipCodeInput.title = 'Please enter a valid US zip code (e.g., 12345 or 12345-6789)';
+
+				stateLabel.innerHTML = 'State <span class="text-danger">*</span>';
+				stateInput.placeholder = 'NY';
+			}
+		}
+
+		// Initialize on page load
+		document.addEventListener('DOMContentLoaded', function() {
+			updatePostalCodeLabel();
+		});
+	</script>
+}

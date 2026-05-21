@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/FrontEnd/">
+    <Project Path="EProducts.Web/EProducts.Web.csproj" Id="d6ea8741-4e31-4254-b110-81cebdcfb9b4" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="EProducts.Api/EProducts.Api.csproj" Id="e33a8e64-d929-4d58-8260-845b678fe9b8" />
+    <Project Path="MyScalar1.Auth/MyScalar1.Auth.csproj" Id="d8fb1a4d-cc7e-442a-b170-d70ce6b7cf3c" />
+    <Project Path="Order.Api/Order.Api.csproj" Id="fa68043c-14d5-4b66-b962-5b7989983010" />
+    <Project Path="ShoppingCart.API/ShoppingCart.API.csproj" Id="223b2acf-1c29-47f0-a623-5aba59969a6c" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+</Solution>

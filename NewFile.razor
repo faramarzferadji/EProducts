@@ -1,0 +1,65 @@
+<form asp-controller="OrderBatchFiles" asp-action="Create" method="post">
+    <div class="mb-2">
+        <button type="submit" class="btn btn-success" id="createBatchBtn" disabled>
+            <i class="bi bi-archive"></i> Create Batch from Selected Orders
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>
+                        <input type="checkbox" id="selectAllOrders" />
+                    </th>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="orderHeaderIds" value="@order.OrderHeaderId" class="order-checkbox" />
+                        </td>
+                        <td class="fw-bold">#@order.OrderHeaderId</td>
+                        <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                        <td>@(order.OrderDetails?.Count() ?? 0) item(s)</td>
+                        <td class="fw-bold">@order.OrderTotal.ToString("C")</td>
+                        <td>
+                            @* ...existing payment status badge code... *@
+                        </td>
+                        <td>
+                            @* ...existing order status badge code... *@
+                        </td>
+                        <td>
+                            @* ...existing actions... *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Enable/disable batch button based on selection
+        const checkboxes = document.querySelectorAll('.order-checkbox');
+        const createBatchBtn = document.getElementById('createBatchBtn');
+        const selectAll = document.getElementById('selectAllOrders');
+        function updateButton() {
+            createBatchBtn.disabled = !Array.from(checkboxes).some(cb => cb.checked);
+        }
+        checkboxes.forEach(cb => cb.addEventListener('change', updateButton));
+        selectAll.addEventListener('change', function () {
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateButton();
+        });
+    </script>
+}

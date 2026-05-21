@@ -1,0 +1,119 @@
+@model dynamic
+
+@{
+	ViewData["Title"] = "Cart Diagnostics";
+}
+
+<div class="container">
+	<h1 class="mb-4">Shopping Cart Diagnostics</h1>
+
+	<div class="card mb-3">
+		<div class="card-header bg-primary text-white">
+			<h5 class="mb-0">Session Information</h5>
+		</div>
+		<div class="card-body">
+			<table class="table">
+				<tr>
+					<th>User ID:</th>
+					<td>@(Model.UserId ?? "NULL - NOT LOGGED IN")</td>
+				</tr>
+				<tr>
+					<th>User Email:</th>
+					<td>@(Model.UserEmail ?? "NULL")</td>
+				</tr>
+				<tr>
+					<th>User Name:</th>
+					<td>@(Model.UserName ?? "NULL")</td>
+				</tr>
+				<tr>
+					<th>Session Available:</th>
+					<td>@Model.SessionAvailable</td>
+				</tr>
+				<tr>
+					<th>Session ID:</th>
+					<td>@Model.SessionId</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+
+	@if (!string.IsNullOrEmpty(Model.UserId))
+	{
+		<div class="card mb-3">
+			<div class="card-header bg-success text-white">
+				<h5 class="mb-0">API Response</h5>
+			</div>
+			<div class="card-body">
+				@if (ViewBag.ApiResponse != null)
+				{
+					<div class="mb-3">
+						<strong>IsSuccess:</strong> @ViewBag.ApiResponse.IsSuccess<br />
+						<strong>Message:</strong> @ViewBag.ApiResponse.Message<br />
+						<strong>Result is null:</strong> @(ViewBag.ApiResponse.Result == null)
+					</div>
+					<div class="mb-3">
+						<strong>Full JSON Response:</strong>
+						<pre class="bg-light p-3">@ViewBag.ApiResponseJson</pre>
+					</div>
+				}
+				else if (ViewBag.ApiError != null)
+				{
+					<div class="alert alert-danger">
+						<h6>Error:</h6>
+						<p>@ViewBag.ApiError</p>
+						@if (ViewBag.ApiStackTrace != null)
+						{
+							<details>
+								<summary>Stack Trace</summary>
+								<pre>@ViewBag.ApiStackTrace</pre>
+							</details>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	}
+	else
+	{
+		<div class="alert alert-warning">
+			<h5>⚠️ Not Logged In</h5>
+			<p>You need to login first to test the cart API.</p>
+			<a asp-controller="Auth" asp-action="Login" class="btn btn-primary">Go to Login</a>
+		</div>
+	}
+
+	<div class="card mb-3">
+		<div class="card-header bg-info text-white">
+			<h5 class="mb-0">Quick Actions</h5>
+		</div>
+		<div class="card-body">
+			<a asp-action="Index" class="btn btn-primary">View Cart</a>
+			<a asp-controller="Products" asp-action="Index" class="btn btn-secondary">View Products</a>
+			<a asp-controller="Diagnostics" asp-action="Index" class="btn btn-warning">System Diagnostics</a>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-header bg-dark text-white">
+			<h5 class="mb-0">Configuration Check</h5>
+		</div>
+		<div class="card-body">
+			<h6>Expected API Endpoints:</h6>
+			<ul>
+				<li>ShoppingCart.API: <code>http://localhost:5160</code></li>
+				<li>EProducts.Api: <code>http://localhost:5097</code></li>
+			</ul>
+			<p class="text-muted">Make sure both APIs are running!</p>
+
+			<h6 class="mt-3">Troubleshooting Steps:</h6>
+			<ol>
+				<li>Check if you're logged in (see Session Information above)</li>
+				<li>Verify ShoppingCart.API is running on port 5160</li>
+				<li>Verify EProducts.Api is running on port 5097</li>
+				<li>Try adding a product to cart from Products page</li>
+				<li>Check browser console for JavaScript errors</li>
+				<li>Check application logs for detailed error messages</li>
+			</ol>
+		</div>
+	</div>
+</div>
